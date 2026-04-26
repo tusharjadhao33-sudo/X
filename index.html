@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tushar Spark ⚡</title>
+
+<style>
+body { font-family: Arial; background:#0f172a; margin:0; }
+
+#chatBtn {
+ position: fixed;
+ bottom:20px; right:20px;
+ background:#ff3b7a;
+ color:white;
+ border:none;
+ padding:14px;
+ border-radius:50px;
+ cursor:pointer;
+}
+
+#chatBox {
+ position: fixed;
+ bottom:80px; right:20px;
+ width:330px;
+ background:white;
+ border-radius:15px;
+ display:none;
+ flex-direction:column;
+ box-shadow:0 10px 30px rgba(0,0,0,0.3);
+ overflow:hidden;
+}
+
+#chatHeader {
+ background:#ff3b7a;
+ color:white;
+ padding:12px;
+ font-weight:bold;
+}
+
+#messages {
+ height:280px;
+ overflow-y:auto;
+ padding:10px;
+ font-size:14px;
+}
+
+.msg { margin:6px 0; }
+.user { text-align:right; }
+.bot { color:#ff3b7a; }
+
+#inputArea {
+ display:flex;
+ border-top:1px solid #ddd;
+}
+
+#inputArea input {
+ flex:1;
+ padding:10px;
+ border:none;
+}
+
+#inputArea button {
+ background:#ff3b7a;
+ color:white;
+ border:none;
+ padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<button id="chatBtn">💬</button>
+
+<div id="chatBox">
+  <div id="chatHeader">Tushar Spark ⚡</div>
+  <div id="messages"></div>
+
+  <div id="inputArea">
+    <input id="userInput" placeholder="Ask anything...">
+    <button onclick="send()">Send</button>
+  </div>
+</div>
+
+<script>
+const chatBtn = document.getElementById("chatBtn");
+const chatBox = document.getElementById("chatBox");
+const messages = document.getElementById("messages");
+
+chatBtn.onclick = () => {
+  chatBox.style.display = chatBox.style.display === "flex" ? "none" : "flex";
+};
+
+/* MEMORY */
+let brain = JSON.parse(localStorage.getItem("brain")) || {};
+let learnMode = false;
+let lastQ = "";
+let name = localStorage.getItem("name") || "";
+
+/* SHOW MESSAGE */
+function add(text, type) {
+  let d = document.createElement("div");
+  d.className = "msg " + type;
+  d.innerText = text;
+  messages.appendChild(d);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+/* SMART REPLY SYSTEM */
+function reply(input) {
+  let t = input.toLowerCase().trim();
+
+  // LEARN
+  if (learnMode) {
+    brain[lastQ] = input;
+    localStorage.setItem("brain", JSON.stringify(brain));
+    learnMode = false;
+    return "🔥 Learned! I’ll remember that.";
+  }
+
+  // STORED
+  if (brain[t]) return brain[t];
+
+  // NAME
+  if (t.includes("my name is")) {
+    name = t.split("is")[1]?.trim();
+    localStorage.setItem("name", name);
+    return "Nice to meet you " + name + " 😎";
+  }
+
+  // GREET
+  if (/hi|hello|hey/.test(t))
+    return "Hey " + (name || "buddy") + " ⚡";
+
+  // TIME
+  if (t.includes("time"))
+    return "⏰ " + new Date().toLocaleTimeString();
+
+  if (t.includes("date"))
+    return "📅 " + new Date().toDateString();
+
+  // LIFE
+  if (t.includes("sad"))
+    return "Tough times don’t last 💪";
+
+  if (t.includes("love"))
+    return "Love is beautiful ❤️ but confusing 😅";
+
+  if (t.includes("motivation"))
+    return "Discipline > Motivation 🔥";
+
+  // MATH
+  if (/^[0-9+\-*/(). ]+$/.test(t)) {
+    try {
+      return "🧮 " + Function("return " + t)();
+    } catch {}
+  }
+
+  // CODING
+  if (t.includes("html"))
+    return "<html><body>Hello World</body></html>";
+
+  if (t.includes("javascript"))
+    return "console.log('Hello World');";
+
+  if (t.includes("css"))
+    return "body { background:black; color:white; }";
+
+  // FUNNY
+  const funny = [
+    "Hmm 🤔 interesting",
+    "You’re thinking deep 😏",
+    "That’s a smart question 😎",
+    "Explain more 👀",
+    "My brain is processing 🧠⚡"
+  ];
+
+  // UNKNOWN → LEARN
+  learnMode = true;
+  lastQ = t;
+
+  return funny[Math.floor(Math.random()*funny.length)] + "\n\n👉 Teach me!";
+}
+
+/* SEND */
+function send() {
+  let input = document.getElementById("userInput");
+  let text = input.value.trim();
+  if (!text) return;
+
+  add(text, "user");
+
+  setTimeout(()=>{
+    add(reply(text), "bot");
+  },300);
+
+  input.value="";
+}
+</script>
+
+</body>
+</html>
